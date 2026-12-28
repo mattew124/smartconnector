@@ -16,6 +16,7 @@
 #   POST /v1/renewal/submit  {expense, invoice, confirm, accept_declaration} -> {provider_id, status}
 #   POST /v1/transactions  {since?, to?, cars?}          -> {transactions: [...]}, read live, nothing saved
 #   POST /v1/deductions    {since?, to?, cars?}          -> {deductions: [...], daily: [...]}, the salary taken each pay, read live
+#   POST /v1/budgets       {cars}                      -> {budgets: [...]}, each car's yearly budget pools, read live
 #   POST /v1/signin        {channel?: "sms"|"email"}    -> start signing in; where the provider sends the code
 #   POST /v1/signin/code   {code}                        -> the code the provider sent (SMS; the caller may read it from email)
 #
@@ -228,6 +229,35 @@ def vehicle_car_ids(vehicles, cars, cars_map):
             continue
         found.setdefault(vehicle["PropVehicleId"], []).append(car["id"])
     return {vid: ids[0] for vid, ids in found.items() if len(ids) == 1}
+
+
+# Smart's name for a budget pool -> the protocol's key. A pool not listed here is left out.
+BUDGET_POOLS = {"fuel and ev charging": "fuel_charging", "insurance": "insurance", "rego and ctp": "registration",
+                "maintenance": "maintenance", "tyres": "tyres", "other running": "other"}
+
+
+def budget_rows(vehicles, cars, cars_map):
+    """The current FBT year's budget of each pool of each car's vehicle. A car that can't be matched, or a
+    vehicle two cars both match, is left out."""
+    matched = {}
+    for car in cars or []:
+        try:
+            vehicle = match_car(vehicles, car, cars_map)
+        except RequestError:
+            continue
+        matched.setdefault(id(vehicle), (vehicle, []))[1].append(car["id"])
+    out = []
+    for vehicle, ids in matched.values():
+        if len(ids) != 1:
+            continue
+        read = smart.vehicle_budgets([vehicle])[0]
+        start, end = read["fbt_year"]
+        for pool in read["fbt_year_pools"]:
+            key = BUDGET_POOLS.get(_norm(pool["pool"]))
+            if key and pool["budget"] is not None:
+                out.append({"car_id": ids[0], "pool": key, "yearly_amount": round(float(pool["budget"]), 2),
+                            "fbt_year_start": start or None, "fbt_year_end": end or None})
+    return out
 
 
 def parse_day(value, name, default):
@@ -763,6 +793,17 @@ class SmartBackend:
                                              vehicle_car_ids(vehicles, cars, cars_map)),
                 "daily": smart.daily_deductions(balances["BalancesList"])}
 
+    def budgets(self, req):
+        """Each car's yearly budget pools as Smart holds them now (it changes them during a lease). Read live,
+        nothing is written."""
+        cars = req.get("cars")
+        if cars is not None and (not isinstance(cars, list) or not all(isinstance(c, dict) for c in cars)):
+            raise RequestError("cars must be a list of {id, name, make, model}.")
+        cars_map = json.loads(CARS_FILE.read_text()) if CARS_FILE.is_file() else {}
+        with self.job, smart.api_session() as api:
+            vehicles = api.get(f"/packages/{api.package}/vehicles", {})
+        return {"ok": True, "provider": "Smartsalary", "budgets": budget_rows(vehicles or [], cars, cars_map)}
+
     def signin(self, req):
         channel = req.get("channel", "sms")
         if channel not in ("sms", "email"):
@@ -977,6 +1018,7 @@ def make_server(address, token, backend, keys=None, reload_keys=None):
                       ("POST", "/v1/form"): "form", ("POST", "/v1/preview"): "preview",
                       ("POST", "/v1/submit"): "submit", ("POST", "/v1/status"): "status",
                       ("POST", "/v1/transactions"): "transactions", ("POST", "/v1/deductions"): "deductions",
+                      ("POST", "/v1/budgets"): "budgets",
                       ("POST", "/v1/renewal/preview"): "renewal_preview",
                       ("POST", "/v1/renewal/submit"): "renewal_submit",
                       ("POST", "/v1/signin"): "signin", ("POST", "/v1/signin/code"): "signin_code",

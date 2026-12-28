@@ -128,6 +128,11 @@ class FakeBackend:
             raise smart.SignInNeeded("Sign in again.")
         return {"ok": True, "deductions": [], "daily": [], "seen": req}
 
+    def budgets(self, req):
+        if req.get("expired"):
+            raise smart.SignInNeeded("Sign in again.")
+        return {"ok": True, "budgets": [], "seen": req}
+
     def signin(self, req):
         return {"ok": True, "state": "code_needed"}
 
@@ -389,6 +394,41 @@ def test_deduction_rows_name_the_car_and_tax_type(record, car, tax_type):
 def test_deduction_rows_leave_out_everything_but_deductions():
     records = [_trec("p#1", "payment", vehicle_id=3), _trec("r#1", "Reimbursement"), _trec("n#1", None)]
     assert connector.deduction_rows(records, PAY_VEHICLES, {3: 1}) == []
+
+
+def _vehicle(rego, make, model, **pools):
+    return {"Rego_No": rego, "Make": make, "Model": model,
+            "VehicleFBTDetails": {"FBTStartDate": "2026-04-01T00:00:00", "FBTEndDate": "2027-03-31T00:00:00"},
+            "VehicleExpenses_CurrentFBTyear": [{"Name": n, "AnnualBudget": v, "ActualSpending": 1.0} for n, v in pools.items()]}
+
+
+SMART_POOLS = {"Fuel and EV Charging": 630, "Insurance": 1300.0, "Rego and CTP": 880.505, "Maintenance": 200,
+               "Tyres": 0.01, "Other Running": 0, "Something new": 5, "No figure": None}
+
+
+def test_budget_rows_name_each_cars_pools_as_the_protocol_does():
+    vehicles = [_vehicle("ABC12D", "Tesla", "Model Y", **SMART_POOLS), _vehicle("XYZ98A", "Skoda", "Octavia")]
+    cars = [{"id": 7, "name": "a", "make": "Tesla", "model": "Model Y"}, {"id": 8, "name": "b", "make": "No", "model": "Such"}]
+    rows = connector.budget_rows(vehicles, cars, {})
+    assert {r["pool"]: r["yearly_amount"] for r in rows} == {
+        "fuel_charging": 630.0, "insurance": 1300.0, "registration": 880.5, "maintenance": 200.0, "tyres": 0.01, "other": 0.0}
+    assert {(r["car_id"], r["fbt_year_start"], r["fbt_year_end"]) for r in rows} == {(7, "2026-04-01", "2027-03-31")}
+    assert all(set(r) == {"car_id", "pool", "yearly_amount", "fbt_year_start", "fbt_year_end"} for r in rows)
+
+
+def test_budget_rows_leave_out_a_vehicle_two_cars_both_match():
+    vehicles = [_vehicle("ABC12D", "Tesla", "Model Y", Insurance=10)]
+    cars = [{"id": i, "name": "x", "make": "Tesla", "model": "Model Y"} for i in (1, 2)]
+    assert connector.budget_rows(vehicles, cars, {}) == []
+
+
+def test_budgets_route_passes_the_body(server):
+    url, _ = server
+    status, answer = call(url, "/v1/budgets", {"cars": []})
+    assert status == 200 and answer["seen"] == {"cars": []}
+    assert call(url, "/v1/budgets", {}, token="wrong")[0] == 401
+    status, answer = call(url, "/v1/budgets", {"expired": True})
+    assert status == 409 and answer["needs"] == "signin"
 
 
 def test_deductions_route_passes_the_body(server):

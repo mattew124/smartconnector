@@ -45,7 +45,7 @@ VIEW = {"ClaimTypes": [{"Id": 3, "Name": "Vehicle", "Forms": [
                  {"PropVehicleId": 4, "Rego_No": "XYZ98A", "Make": "Skoda", "Model": "Octavia"}]}
 VEHICLES = [dict(v, VehicleStatus="Active", VehicleFBTDetails={"FBTStartDate": "2026-04-01T00:00:00",
                                                                 "FBTEndDate": "2027-03-31T00:00:00"},
-                 VehicleExpenses_CurrentFBTyear=[{"Name": "Fuel", "AnnualBudget": 1000.0, "ActualSpending": 250.0}])
+                 VehicleExpenses_CurrentFBTyear=[{"Name": "Fuel and EV Charging", "AnnualBudget": 1000.0, "ActualSpending": 250.0}])
             for v in VIEW["Vehicles"]]
 DASHBOARD = {"Dashboard": {"WidgetDTOList": [{"Data": {"AvailableReimbursementBalance": 500.0,
                                                         "SpendableBalance": 400.0, "AccountBalance": 600.0,
