@@ -1,0 +1,3 @@
+# The ENV values flagged are paths to secret files (SMART_*_FILE), not secrets.
+DS-0031
+AVD-DS-0031

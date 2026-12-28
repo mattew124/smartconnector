@@ -1,0 +1,835 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:a8ff6602-799c-8130-84b6-b7f4d859ca30",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "application",
+      "name": "smartsalary"
+    },
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "cbom-kit",
+          "version": "0.1.0"
+        },
+        {
+          "type": "application",
+          "name": "codeql",
+          "version": "2.27.7"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "cbom:kind",
+        "value": "capability"
+      },
+      {
+        "name": "cbom:scope",
+        "value": "What this software and its dependencies can do cryptographically, from source analysis and reviewed declarations. It is not a record of what a running system negotiates."
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "decl:connector-key-material",
+      "name": "Caller public keys",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "connector.py",
+            "line": 851
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:basis",
+          "value": "declared"
+        },
+        {
+          "name": "cbom:provided-by",
+          "value": "application"
+        },
+        {
+          "name": "cbom:purpose",
+          "value": "One PEM file per caller in the keys folder (P-384 or Ed25519). The connector holds public keys only. A file of any other kind is skipped with a warning; deleting the file revokes the key."
+        },
+        {
+          "name": "cbom:use",
+          "value": "in-transit"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "decl:connector-transport",
+      "name": "Claims connector server transport",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "other"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "connector.py",
+            "line": 1035
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:basis",
+          "value": "declared"
+        },
+        {
+          "name": "cbom:bind",
+          "value": "container-network"
+        },
+        {
+          "name": "cbom:provided-by",
+          "value": "application"
+        },
+        {
+          "name": "cbom:purpose",
+          "value": "The connector serves plain HTTP (http.server) on the container network, to its callers only. Each request carries a signed one-time token, so a request cannot be forged or replayed, but the invoice, session and claim data are not encrypted on the wire: confidentiality relies on that private network."
+        },
+        {
+          "name": "cbom:transport",
+          "value": "plaintext-possible"
+        },
+        {
+          "name": "cbom:use",
+          "value": "in-transit"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "decl:constant-time-compare",
+      "name": "Constant-time comparison",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other",
+          "cryptoFunctions": [
+            "verify"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "connector.py",
+            "line": 959
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:basis",
+          "value": "declared"
+        },
+        {
+          "name": "cbom:provided-by",
+          "value": "application"
+        },
+        {
+          "name": "cbom:purpose",
+          "value": "hmac.compare_digest for the legacy bearer token, checked against every accepted token with no early exit."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "decl:connector-token-es384",
+      "name": "ECDSA-P-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "384",
+          "curve": "secp384r1",
+          "cryptoFunctions": [
+            "verify"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "connector.py",
+            "line": 837
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:basis",
+          "value": "declared"
+        },
+        {
+          "name": "cbom:provided-by",
+          "value": "application"
+        },
+        {
+          "name": "cbom:purpose",
+          "value": "Verifies the signed token (ES384: ECDSA P-384 with SHA-384) on every request to the claims connector. Each token is short-lived (at most 300 s), names a known key id, and works once (its jti is remembered). The key, not the token, decides the algorithm."
+        },
+        {
+          "name": "cbom:use",
+          "value": "in-transit"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "decl:connector-token-eddsa",
+      "name": "Ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "256",
+          "curve": "ed25519",
+          "cryptoFunctions": [
+            "verify"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "connector.py",
+            "line": 838
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:basis",
+          "value": "declared"
+        },
+        {
+          "name": "cbom:provided-by",
+          "value": "application"
+        },
+        {
+          "name": "cbom:purpose",
+          "value": "Verifies an EdDSA token from a caller that still holds an Ed25519 key. Accepted during a key change, with a warning logged naming the key file, so the caller moves to P-384."
+        },
+        {
+          "name": "cbom:status",
+          "value": "accepted-with-warning"
+        },
+        {
+          "name": "cbom:use",
+          "value": "in-transit"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "decl:ha-transport",
+      "name": "Home Assistant client transport",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "smart.py",
+            "line": 501
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:basis",
+          "value": "declared"
+        },
+        {
+          "name": "cbom:min-version",
+          "value": "1.2"
+        },
+        {
+          "name": "cbom:provided-by",
+          "value": "application"
+        },
+        {
+          "name": "cbom:purpose",
+          "value": "Reads the phone's last-notification sensor to find the sign-in code, with a bearer token. The address is the installer's; the default is http on the same host."
+        },
+        {
+          "name": "cbom:tls-verify",
+          "value": "true"
+        },
+        {
+          "name": "cbom:transport",
+          "value": "plaintext-possible"
+        },
+        {
+          "name": "cbom:use",
+          "value": "in-transit"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "decl:legacy-bearer-token",
+      "name": "Legacy shared bearer token",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "token"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "connector.py",
+            "line": 928
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:basis",
+          "value": "declared"
+        },
+        {
+          "name": "cbom:provided-by",
+          "value": "application"
+        },
+        {
+          "name": "cbom:purpose",
+          "value": "The old shared secret (at least 32 characters), accepted only while its file exists, each use logging a warning. Compared with hmac.compare_digest. Remove the file once the caller signs its tokens."
+        },
+        {
+          "name": "cbom:status",
+          "value": "legacy"
+        },
+        {
+          "name": "cbom:use",
+          "value": "in-transit"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "decl:random-source",
+      "name": "Operating-system CSPRNG",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "cryptoFunctions": [
+            "generate"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "smart.py",
+            "line": 1415
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:basis",
+          "value": "declared"
+        },
+        {
+          "name": "cbom:provided-by",
+          "value": "application"
+        },
+        {
+          "name": "cbom:purpose",
+          "value": "secrets.token_hex for the boundary of a multipart upload. A uniqueness marker, not a secret."
+        },
+        {
+          "name": "cbom:rng",
+          "value": "csprng"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "decl:python-tls-defaults",
+      "name": "Python default TLS client context",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "Dockerfile",
+            "line": 8
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:basis",
+          "value": "declared"
+        },
+        {
+          "name": "cbom:min-version",
+          "value": "1.2"
+        },
+        {
+          "name": "cbom:provided-by",
+          "value": "image"
+        },
+        {
+          "name": "cbom:provided-by-image",
+          "value": "true"
+        },
+        {
+          "name": "cbom:purpose",
+          "value": "Every outbound https call from urllib uses the interpreter's default context: certificate and host name checked, TLS 1.2 or newer. The OpenSSL is the image's."
+        },
+        {
+          "name": "cbom:tls-verify",
+          "value": "true"
+        },
+        {
+          "name": "cbom:transport",
+          "value": "tls"
+        },
+        {
+          "name": "cbom:use",
+          "value": "in-transit"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "decl:saved-session",
+      "name": "Saved sign-in state (session cookies)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "token"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "smart.py",
+            "line": 1216
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:basis",
+          "value": "declared"
+        },
+        {
+          "name": "cbom:protection",
+          "value": "file-permissions"
+        },
+        {
+          "name": "cbom:provided-by",
+          "value": "application"
+        },
+        {
+          "name": "cbom:purpose",
+          "value": "The provider's session cookies after a sign-in, kept in a state file (mode 0600, written atomically, in a 0700 folder) so later runs skip signing in. The file is not encrypted: the deployment keeps it on tmpfs, and file permissions are its protection."
+        },
+        {
+          "name": "cbom:use",
+          "value": "at-rest"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "det:116778b24f15",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "connector.py",
+            "line": 432,
+            "additionalContext": "RFC 7638 JWK thumbprint of an Ed25519 key: the kid of caller tokens"
+          },
+          {
+            "location": "connector.py",
+            "line": 440,
+            "additionalContext": "RFC 7638 JWK thumbprint of an Ed25519 key: the kid of caller tokens"
+          },
+          {
+            "location": "connector.py",
+            "line": 831,
+            "additionalContext": "RFC 7638 JWK thumbprint of an Ed25519 key: the kid of caller tokens"
+          },
+          {
+            "location": "smart.py",
+            "line": 670,
+            "additionalContext": "Content-derived key of a transaction record (the provider gives none). Identity only, not security"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:basis",
+          "value": "detected"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "det:7fd62a2405c1",
+      "name": "SHA-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "connector.py",
+            "line": 828,
+            "additionalContext": "RFC 7638 JWK thumbprint of a P-384 key: the kid of caller tokens"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:basis",
+          "value": "detected"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "decl:tls-browser",
+      "name": "TLS client: Chromium (Playwright), for signing in",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "smart.py",
+            "line": 1748
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:basis",
+          "value": "declared"
+        },
+        {
+          "name": "cbom:provided-by",
+          "value": "browser"
+        },
+        {
+          "name": "cbom:provided-by",
+          "value": "application"
+        },
+        {
+          "name": "cbom:purpose",
+          "value": "Sign-in and recon drive Playwright's Chromium, which does its own TLS and certificate checks; the code sets no option that turns them off."
+        },
+        {
+          "name": "cbom:tls-verify",
+          "value": "true"
+        },
+        {
+          "name": "cbom:transport",
+          "value": "tls"
+        },
+        {
+          "name": "cbom:use",
+          "value": "in-transit"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "decl:tls-smart-portal",
+      "name": "TLS client: the salary-packaging provider's portal, API and sign-in",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "smart.py",
+            "line": 78
+          },
+          {
+            "location": "smart.py",
+            "line": 639
+          },
+          {
+            "location": "smart.py",
+            "line": 784
+          },
+          {
+            "location": "smart.py",
+            "line": 1075
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:basis",
+          "value": "declared"
+        },
+        {
+          "name": "cbom:min-version",
+          "value": "1.2"
+        },
+        {
+          "name": "cbom:provided-by",
+          "value": "application"
+        },
+        {
+          "name": "cbom:purpose",
+          "value": "The member portal, its API and its identity provider, over https, with the saved session cookies and a bearer token. The bearer token is dropped on a redirect to another host."
+        },
+        {
+          "name": "cbom:tls-verify",
+          "value": "true"
+        },
+        {
+          "name": "cbom:transport",
+          "value": "tls"
+        },
+        {
+          "name": "cbom:use",
+          "value": "in-transit"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "decl:tls-secrets-manager",
+      "name": "TLS client: the secrets manager's CLI",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "smart.py",
+            "line": 106
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "cbom:basis",
+          "value": "declared"
+        },
+        {
+          "name": "cbom:min-version",
+          "value": "1.2"
+        },
+        {
+          "name": "cbom:provided-by",
+          "value": "cli"
+        },
+        {
+          "name": "cbom:provided-by",
+          "value": "application"
+        },
+        {
+          "name": "cbom:purpose",
+          "value": "Reads the portal login and a token from the secrets manager by running its CLI, which speaks https. The address is configurable; the default is https."
+        },
+        {
+          "name": "cbom:tls-verify",
+          "value": "true"
+        },
+        {
+          "name": "cbom:transport",
+          "value": "tls"
+        },
+        {
+          "name": "cbom:use",
+          "value": "in-transit"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/cryptography@50.0.2",
+      "name": "cryptography",
+      "version": "50.0.2",
+      "purl": "pkg:pypi/cryptography@50.0.2",
+      "properties": [
+        {
+          "name": "cbom:crypto",
+          "value": "Loads the callers' public keys and verifies P-384 and Ed25519 signatures; bundles its own OpenSSL"
+        },
+        {
+          "name": "cbom:reviewed-in",
+          "value": "requirements"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/playwright@1.65.2",
+      "name": "playwright",
+      "version": "1.65.2",
+      "purl": "pkg:pypi/playwright@1.65.2",
+      "properties": [
+        {
+          "name": "cbom:crypto",
+          "value": "Drives Chromium for sign-in; Chromium does its own TLS. No cryptography API is used from the package"
+        },
+        {
+          "name": "cbom:reviewed-in",
+          "value": "requirements"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/pyjwt@2.15.1",
+      "name": "PyJWT",
+      "version": "2.15.1",
+      "purl": "pkg:pypi/pyjwt@2.15.1",
+      "properties": [
+        {
+          "name": "cbom:crypto",
+          "value": "Parses and verifies the signed tokens (ES384, EdDSA) and their claims"
+        },
+        {
+          "name": "cbom:reviewed-in",
+          "value": "requirements"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "application",
+      "dependsOn": [
+        "decl:connector-key-material",
+        "decl:connector-token-eddsa",
+        "decl:connector-token-es384",
+        "decl:connector-transport",
+        "decl:constant-time-compare",
+        "decl:ha-transport",
+        "decl:legacy-bearer-token",
+        "decl:python-tls-defaults",
+        "decl:random-source",
+        "decl:saved-session",
+        "decl:tls-browser",
+        "decl:tls-secrets-manager",
+        "decl:tls-smart-portal",
+        "det:116778b24f15",
+        "det:7fd62a2405c1"
+      ]
+    },
+    {
+      "ref": "decl:connector-token-eddsa",
+      "dependsOn": [
+        "decl:connector-key-material"
+      ]
+    },
+    {
+      "ref": "decl:connector-token-es384",
+      "dependsOn": [
+        "decl:connector-key-material"
+      ]
+    },
+    {
+      "ref": "decl:connector-transport",
+      "dependsOn": [
+        "decl:connector-token-es384"
+      ]
+    },
+    {
+      "ref": "decl:ha-transport",
+      "dependsOn": [
+        "decl:python-tls-defaults"
+      ]
+    },
+    {
+      "ref": "decl:tls-secrets-manager",
+      "dependsOn": [
+        "decl:python-tls-defaults"
+      ]
+    },
+    {
+      "ref": "decl:tls-smart-portal",
+      "dependsOn": [
+        "decl:python-tls-defaults"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/cryptography@50.0.2",
+      "dependsOn": [
+        "decl:connector-key-material",
+        "decl:connector-token-eddsa",
+        "decl:connector-token-es384"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/playwright@1.65.2",
+      "dependsOn": [
+        "decl:tls-browser"
+      ]
+    },
+    {
+      "ref": "pkg:pypi/pyjwt@2.15.1",
+      "dependsOn": [
+        "decl:connector-token-eddsa",
+        "decl:connector-token-es384"
+      ]
+    }
+  ]
+}

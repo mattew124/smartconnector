@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# Real data never goes in this repo.
+*.json
+!.github/**/*.json
+!cbom/*.json
+*.png
+*.env
+!config/*.env.example
+.dev/
+.claude/
+# this machine's deploy settings and notes
+deploy.env
+CLAUDE.local.md

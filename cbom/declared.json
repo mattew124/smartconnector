@@ -1,0 +1,336 @@
+{
+  "comment": "Reviewed declarations of cryptography that no scanner sees. Every entry names the source it refers to: the check fails when that source changes.",
+  "assets": [
+    {
+      "id": "connector-token-es384",
+      "name": "ECDSA-P-384",
+      "primitive": "signature",
+      "curve": "secp384r1",
+      "bits": 384,
+      "functions": [
+        "verify"
+      ],
+      "purpose": "Verifies the signed token (ES384: ECDSA P-384 with SHA-384) on every request to the claims connector. Each token is short-lived (at most 300 s), names a known key id, and works once (its jti is remembered). The key, not the token, decides the algorithm.",
+      "use": "in-transit",
+      "uses": [
+        "connector-key-material"
+      ],
+      "sources": [
+        {
+          "file": "connector.py",
+          "contains": "return \"ES384\"",
+          "covers": [
+            "jwt",
+            "cryptography"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connector-token-eddsa",
+      "name": "Ed25519",
+      "primitive": "signature",
+      "curve": "ed25519",
+      "bits": 256,
+      "functions": [
+        "verify"
+      ],
+      "purpose": "Verifies an EdDSA token from a caller that still holds an Ed25519 key. Accepted during a key change, with a warning logged naming the key file, so the caller moves to P-384.",
+      "use": "in-transit",
+      "properties": {
+        "status": "accepted-with-warning"
+      },
+      "uses": [
+        "connector-key-material"
+      ],
+      "sources": [
+        {
+          "file": "connector.py",
+          "contains": "\"EdDSA\" if isinstance(public_key, Ed25519PublicKey)"
+        }
+      ]
+    },
+    {
+      "id": "connector-key-material",
+      "name": "Caller public keys",
+      "assetType": "related-crypto-material",
+      "material": "public-key",
+      "purpose": "One PEM file per caller in the keys folder (P-384 or Ed25519). The connector holds public keys only. A file of any other kind is skipped with a warning; deleting the file revokes the key.",
+      "use": "in-transit",
+      "sources": [
+        {
+          "file": "connector.py",
+          "contains": "serialization.load_pem_public_key"
+        }
+      ]
+    },
+    {
+      "id": "legacy-bearer-token",
+      "name": "Legacy shared bearer token",
+      "assetType": "related-crypto-material",
+      "material": "token",
+      "purpose": "The old shared secret (at least 32 characters), accepted only while its file exists, each use logging a warning. Compared with hmac.compare_digest. Remove the file once the caller signs its tokens.",
+      "use": "in-transit",
+      "properties": {
+        "status": "legacy"
+      },
+      "sources": [
+        {
+          "file": "connector.py",
+          "contains": "The connector token must be at least 32 characters"
+        }
+      ]
+    },
+    {
+      "id": "constant-time-compare",
+      "name": "Constant-time comparison",
+      "primitive": "other",
+      "functions": [
+        "verify"
+      ],
+      "purpose": "hmac.compare_digest for the legacy bearer token, checked against every accepted token with no early exit.",
+      "sources": [
+        {
+          "file": "connector.py",
+          "contains": "hmac.compare_digest",
+          "covers": [
+            "hmac"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "random-source",
+      "name": "Operating-system CSPRNG",
+      "primitive": "drbg",
+      "functions": [
+        "generate"
+      ],
+      "purpose": "secrets.token_hex for the boundary of a multipart upload. A uniqueness marker, not a secret.",
+      "properties": {
+        "rng": "csprng"
+      },
+      "sources": [
+        {
+          "file": "smart.py",
+          "contains": "secrets.token_hex(16)",
+          "covers": [
+            "secrets"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "python-tls-defaults",
+      "name": "Python default TLS client context",
+      "assetType": "protocol",
+      "protocol": "tls",
+      "version": "1.3",
+      "use": "in-transit",
+      "purpose": "Every outbound https call from urllib uses the interpreter's default context: certificate and host name checked, TLS 1.2 or newer. The OpenSSL is the image's.",
+      "properties": {
+        "min-version": "1.2",
+        "tls-verify": "true",
+        "transport": "tls",
+        "provided-by-image": "true"
+      },
+      "provided_by": "image",
+      "sources": [
+        {
+          "file": "Dockerfile",
+          "contains": "FROM python:"
+        }
+      ]
+    },
+    {
+      "assetType": "protocol",
+      "protocol": "tls",
+      "version": "1.3",
+      "use": "in-transit",
+      "uses": [
+        "python-tls-defaults"
+      ],
+      "id": "tls-smart-portal",
+      "name": "TLS client: the salary-packaging provider's portal, API and sign-in",
+      "purpose": "The member portal, its API and its identity provider, over https, with the saved session cookies and a bearer token. The bearer token is dropped on a redirect to another host.",
+      "properties": {
+        "min-version": "1.2",
+        "tls-verify": "true",
+        "transport": "tls"
+      },
+      "sources": [
+        {
+          "file": "smart.py",
+          "contains": "PORTAL = \"https://portal.smart.com.au\"",
+          "covers": [
+            "urllib.request"
+          ]
+        },
+        {
+          "file": "smart.py",
+          "contains": "PRODWS = \"https://prodws.smartsalary.com.au/v2/api\""
+        },
+        {
+          "file": "smart.py",
+          "contains": "MEMBER_SITE = \"https://account.smartsalary.com.au\""
+        },
+        {
+          "file": "smart.py",
+          "contains": "new.remove_header(\"Authorization\")"
+        }
+      ]
+    },
+    {
+      "assetType": "protocol",
+      "protocol": "tls",
+      "version": "1.3",
+      "use": "in-transit",
+      "uses": [],
+      "id": "tls-browser",
+      "name": "TLS client: Chromium (Playwright), for signing in",
+      "purpose": "Sign-in and recon drive Playwright's Chromium, which does its own TLS and certificate checks; the code sets no option that turns them off.",
+      "properties": {
+        "tls-verify": "true",
+        "transport": "tls",
+        "provided-by": "browser"
+      },
+      "sources": [
+        {
+          "file": "smart.py",
+          "contains": "p.chromium.launch()"
+        }
+      ]
+    },
+    {
+      "assetType": "protocol",
+      "protocol": "tls",
+      "version": "1.3",
+      "use": "in-transit",
+      "uses": [
+        "python-tls-defaults"
+      ],
+      "id": "tls-secrets-manager",
+      "name": "TLS client: the secrets manager's CLI",
+      "purpose": "Reads the portal login and a token from the secrets manager by running its CLI, which speaks https. The address is configurable; the default is https.",
+      "properties": {
+        "min-version": "1.2",
+        "tls-verify": "true",
+        "transport": "tls",
+        "provided-by": "cli"
+      },
+      "sources": [
+        {
+          "file": "smart.py",
+          "contains": "os.environ.setdefault(\"VAULT_ADDR\""
+        }
+      ]
+    },
+    {
+      "assetType": "protocol",
+      "protocol": "tls",
+      "version": "1.3",
+      "use": "in-transit",
+      "uses": [
+        "python-tls-defaults"
+      ],
+      "id": "ha-transport",
+      "name": "Home Assistant client transport",
+      "purpose": "Reads the phone's last-notification sensor to find the sign-in code, with a bearer token. The address is the installer's; the default is http on the same host.",
+      "properties": {
+        "min-version": "1.2",
+        "tls-verify": "true",
+        "transport": "plaintext-possible"
+      },
+      "sources": [
+        {
+          "file": "smart.py",
+          "contains": "urllib.request.urlopen(req, timeout=10)"
+        }
+      ]
+    },
+    {
+      "id": "connector-transport",
+      "name": "Claims connector server transport",
+      "assetType": "protocol",
+      "protocol": "other",
+      "use": "in-transit",
+      "uses": [
+        "connector-token-es384"
+      ],
+      "purpose": "The connector serves plain HTTP (http.server) on the container network, to its callers only. Each request carries a signed one-time token, so a request cannot be forged or replayed, but the invoice, session and claim data are not encrypted on the wire: confidentiality relies on that private network.",
+      "properties": {
+        "transport": "plaintext-possible",
+        "bind": "container-network"
+      },
+      "sources": [
+        {
+          "file": "connector.py",
+          "contains": "ThreadingHTTPServer("
+        }
+      ]
+    },
+    {
+      "id": "saved-session",
+      "name": "Saved sign-in state (session cookies)",
+      "assetType": "related-crypto-material",
+      "material": "token",
+      "purpose": "The provider's session cookies after a sign-in, kept in a state file (mode 0600, written atomically, in a 0700 folder) so later runs skip signing in. The file is not encrypted: the deployment keeps it on tmpfs, and file permissions are its protection.",
+      "use": "at-rest",
+      "properties": {
+        "protection": "file-permissions"
+      },
+      "sources": [
+        {
+          "file": "smart.py",
+          "contains": "private_dir(self.state_file.parent)"
+        }
+      ]
+    }
+  ],
+  "annotations": [
+    {
+      "file": "connector.py",
+      "name": "SHA-384",
+      "contains": "hashlib.sha384(",
+      "purpose": "RFC 7638 JWK thumbprint of a P-384 key: the kid of caller tokens"
+    },
+    {
+      "file": "connector.py",
+      "name": "SHA-256",
+      "contains": "hashlib.sha256(canonical)",
+      "purpose": "RFC 7638 JWK thumbprint of an Ed25519 key: the kid of caller tokens"
+    },
+    {
+      "file": "smart.py",
+      "name": "SHA-256",
+      "contains": "hashlib.sha256(json.dumps(rec",
+      "purpose": "Content-derived key of a transaction record (the provider gives none). Identity only, not security"
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "cryptography",
+      "crypto": "Loads the callers' public keys and verifies P-384 and Ed25519 signatures; bundles its own OpenSSL",
+      "provides": [
+        "connector-token-es384",
+        "connector-token-eddsa",
+        "connector-key-material"
+      ]
+    },
+    {
+      "name": "PyJWT",
+      "crypto": "Parses and verifies the signed tokens (ES384, EdDSA) and their claims",
+      "provides": [
+        "connector-token-es384",
+        "connector-token-eddsa"
+      ]
+    },
+    {
+      "name": "playwright",
+      "crypto": "Drives Chromium for sign-in; Chromium does its own TLS. No cryptography API is used from the package",
+      "provides": [
+        "tls-browser"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+# The claims connector and the smart.py CLI. `make deploy` starts it (see README, "Running the connector").
+# Nothing is published on the host: callers join the same Docker network and use http://smartsalary:8765.
+services:
+  smartsalary:
+    image: ${SMART_IMAGE:-smartsalary:local}
+    build: .
+    restart: unless-stopped
+    user: "${SMART_APP_UID:-22201}:${SMART_APP_UID:-22201}"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:mode=1777,size=64m
+    volumes:
+      # portal.env and claims-keys/*.pub
+      - ${SMART_HOST_SECRETS_DIR:-${HOME}/.local/share/smartsalary-container/secrets}:/secrets:ro
+      # the signed-in session and the SMS-code drop
+      - ${SMART_HOST_STATE_DIR:-${HOME}/.local/share/smartsalary-container/state}:/state
+      # history.json, balance.json, submitted.json, cars.json, inbox/
+      - ${SMART_HOST_DATA_DIR:-${HOME}/.local/share/smartsalary-container/data}:/data

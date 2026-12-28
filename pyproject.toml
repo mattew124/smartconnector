@@ -1,0 +1,10 @@
+[tool.ruff]
+target-version = "py313"
+extend-exclude = [".dev", ".claude"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP"]
+ignore = ["E501"]  # long lines: the code isn't wrapped to a fixed width
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", ".dev", ".claude"]

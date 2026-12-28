@@ -1,0 +1,20 @@
+{
+  "accepted": [
+    {
+      "rule": "plaintext",
+      "asset": "Claims connector server transport",
+      "files": [
+        "connector.py"
+      ],
+      "justification": "The connector serves plain HTTP on the container network to its callers, and is not published beyond it. Every request carries a signed token that lives at most 300 s and works once, so a request cannot be forged or replayed; but the invoice, session and claim data it carries are not encrypted on the wire, so confidentiality rests on that private network. Accepted while both run on one host. Revisit (TLS, or a unix socket) if the caller moves to another host."
+    },
+    {
+      "rule": "plaintext",
+      "asset": "Home Assistant client transport",
+      "files": [
+        "smart.py"
+      ],
+      "justification": "Reads one phone sensor to find the sign-in code, with a bearer token, from an address the installer sets. The default is http on the same host (loopback), so nothing leaves the machine. Use https if the address is ever another host."
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+version: 2
+
+updates:
+  # Python packages: requirements.txt (the app, including playwright) and requirements-dev.txt.
+  # A playwright bump changes the container's Chromium too: rebuild and smoke-test (make deploy BUILD=1).
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      python-minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "deps"
+
+  # The Python base image in the Dockerfile.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "deps"
+
+  # Workflow actions, which are pinned to commits (the comment after each pin names the version).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions-minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "ci"

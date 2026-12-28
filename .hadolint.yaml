@@ -1,0 +1,3 @@
+ignored:
+  - DL3064  # the *_FILE settings hold paths to secret files, not secrets
+  - DL3008  # apt packages come from the pinned Debian base image's release
