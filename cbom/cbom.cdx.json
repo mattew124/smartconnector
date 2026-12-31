@@ -2,7 +2,7 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:8361e5dc-a517-8704-b12a-2443d6981362",
+  "serialNumber": "urn:uuid:0f41fd19-0026-8e4b-b233-62c2be6c6671",
   "version": 1,
   "metadata": {
     "component": {
@@ -15,7 +15,7 @@
         {
           "type": "application",
           "name": "cbom-kit",
-          "version": "0.1.0"
+          "version": "0.2.0"
         },
         {
           "type": "application",
@@ -49,8 +49,10 @@
       "evidence": {
         "occurrences": [
           {
+            "bom-ref": "decl:connector-key-material@connector.py#load_keys:d8e8efb5c228:1",
             "location": "connector.py",
-            "line": 902
+            "symbol": "load_keys",
+            "additionalContext": "key = serialization.load_pem_public_key(), path.read_bytes()"
           }
         ]
       },
@@ -86,8 +88,10 @@
       "evidence": {
         "occurrences": [
           {
+            "bom-ref": "decl:connector-transport@connector.py#make_server:c166a11cca2f:1",
             "location": "connector.py",
-            "line": 1088
+            "symbol": "make_server",
+            "additionalContext": "return ThreadingHTTPServer()"
           }
         ]
       },
@@ -134,8 +138,10 @@
       "evidence": {
         "occurrences": [
           {
+            "bom-ref": "decl:constant-time-compare@connector.py#make_server.Handler._authorised:c8e4eb4601d4:1",
             "location": "connector.py",
-            "line": 1010
+            "symbol": "make_server.Handler._authorised",
+            "additionalContext": "if any(), hmac.compare_digest()"
           }
         ]
       },
@@ -172,8 +178,10 @@
       "evidence": {
         "occurrences": [
           {
+            "bom-ref": "decl:connector-token-es384@connector.py#key_alg:3b0fc382dd1b:1",
             "location": "connector.py",
-            "line": 888
+            "symbol": "key_alg",
+            "additionalContext": "return ..."
           }
         ]
       },
@@ -214,8 +222,10 @@
       "evidence": {
         "occurrences": [
           {
+            "bom-ref": "decl:connector-token-eddsa@connector.py#key_alg:707af73a761d:1",
             "location": "connector.py",
-            "line": 889
+            "symbol": "key_alg",
+            "additionalContext": "return isinstance()"
           }
         ]
       },
@@ -256,8 +266,10 @@
       "evidence": {
         "occurrences": [
           {
+            "bom-ref": "decl:ha-transport@smart.py#ha_note_fetcher.fetch:a657c3dc68b1:1",
             "location": "smart.py",
-            "line": 501
+            "symbol": "ha_note_fetcher.fetch",
+            "additionalContext": "with urllib.request.urlopen()"
           }
         ]
       },
@@ -305,8 +317,10 @@
       "evidence": {
         "occurrences": [
           {
+            "bom-ref": "decl:legacy-bearer-token@connector.py#make_server:18f549426838:1",
             "location": "connector.py",
-            "line": 979
+            "symbol": "make_server",
+            "additionalContext": "raise ValueError()"
           }
         ]
       },
@@ -349,8 +363,16 @@
       "evidence": {
         "occurrences": [
           {
+            "bom-ref": "decl:random-source@smart.py#multipart:fe82fec295ee:1",
             "location": "smart.py",
-            "line": 1415
+            "symbol": "multipart",
+            "additionalContext": "boundary = secrets.token_hex()"
+          },
+          {
+            "bom-ref": "decl:random-source@smart.py#multipart:fe82fec295ee:2",
+            "location": "smart.py",
+            "symbol": "multipart",
+            "additionalContext": "boundary = secrets.token_hex()"
           }
         ]
       },
@@ -387,8 +409,9 @@
       "evidence": {
         "occurrences": [
           {
+            "bom-ref": "decl:python-tls-defaults@Dockerfile#:f21c1dbb4209:1",
             "location": "Dockerfile",
-            "line": 8
+            "additionalContext": "FROM python:3.15-slim-bookworm AS base"
           }
         ]
       },
@@ -440,8 +463,10 @@
       "evidence": {
         "occurrences": [
           {
+            "bom-ref": "decl:saved-session@smart.py#SmartHTTP.save:ab228441b38a:1",
             "location": "smart.py",
-            "line": 1216
+            "symbol": "SmartHTTP.save",
+            "additionalContext": "private_dir()"
           }
         ]
       },
@@ -481,24 +506,28 @@
       "evidence": {
         "occurrences": [
           {
+            "bom-ref": "det:116778b24f15@connector.py#SmartBackend.form:3814987f28f2:1",
             "location": "connector.py",
-            "line": 463,
-            "additionalContext": "RFC 7638 JWK thumbprint of an Ed25519 key: the kid of caller tokens"
+            "symbol": "SmartBackend.form",
+            "additionalContext": "meta = hashlib.sha256().hexdigest(), datetime.now().strftime()"
           },
           {
+            "bom-ref": "det:116778b24f15@connector.py#SmartBackend.form:d38a28217d2f:1",
             "location": "connector.py",
-            "line": 471,
-            "additionalContext": "RFC 7638 JWK thumbprint of an Ed25519 key: the kid of caller tokens"
+            "symbol": "SmartBackend.form",
+            "additionalContext": "stem = hashlib.sha256().hexdigest(), url.encode()"
           },
           {
+            "bom-ref": "det:116778b24f15@connector.py#key_id:e273151a210a:1",
             "location": "connector.py",
-            "line": 882,
-            "additionalContext": "RFC 7638 JWK thumbprint of an Ed25519 key: the kid of caller tokens"
+            "symbol": "key_id",
+            "additionalContext": "return _b64u(), hashlib.sha256().digest(): RFC 7638 JWK thumbprint of an Ed25519 key: the kid of caller tokens"
           },
           {
+            "bom-ref": "det:116778b24f15@smart.py#transaction_records:df94c0dd6065:1",
             "location": "smart.py",
-            "line": 670,
-            "additionalContext": "Content-derived key of a transaction record (the provider gives none). Identity only, not security"
+            "symbol": "transaction_records",
+            "additionalContext": "digest = hashlib.sha256().hexdigest(), json.dumps().encode(): Content-derived key of a transaction record (the provider gives none). Identity only, not security"
           }
         ]
       },
@@ -522,9 +551,10 @@
       "evidence": {
         "occurrences": [
           {
+            "bom-ref": "det:7fd62a2405c1@connector.py#key_id:483c3067a47b:1",
             "location": "connector.py",
-            "line": 879,
-            "additionalContext": "RFC 7638 JWK thumbprint of a P-384 key: the kid of caller tokens"
+            "symbol": "key_id",
+            "additionalContext": "return _b64u(), hashlib.sha384().digest(), ....encode(): RFC 7638 JWK thumbprint of a P-384 key: the kid of caller tokens"
           }
         ]
       },
@@ -549,8 +579,10 @@
       "evidence": {
         "occurrences": [
           {
+            "bom-ref": "decl:tls-browser@smart.py#_browser:72f8d5259f27:1",
             "location": "smart.py",
-            "line": 1748
+            "symbol": "_browser",
+            "additionalContext": "browser = p.chromium.launch()"
           }
         ]
       },
@@ -599,20 +631,28 @@
       "evidence": {
         "occurrences": [
           {
+            "bom-ref": "decl:tls-smart-portal@smart.py#<module>:1282cd814c3a:1",
             "location": "smart.py",
-            "line": 78
+            "symbol": "<module>",
+            "additionalContext": "PORTAL = ..."
           },
           {
+            "bom-ref": "decl:tls-smart-portal@smart.py#<module>:80189c650dae:1",
             "location": "smart.py",
-            "line": 639
+            "symbol": "<module>",
+            "additionalContext": "MEMBER_SITE = ..."
           },
           {
+            "bom-ref": "decl:tls-smart-portal@smart.py#<module>:aafbf8990cc6:1",
             "location": "smart.py",
-            "line": 784
+            "symbol": "<module>",
+            "additionalContext": "PRODWS = ..."
           },
           {
+            "bom-ref": "decl:tls-smart-portal@smart.py#_SameHostAuth.redirect_request:cb5dd275958e:1",
             "location": "smart.py",
-            "line": 1075
+            "symbol": "_SameHostAuth.redirect_request",
+            "additionalContext": "new.remove_header()"
           }
         ]
       },
@@ -661,8 +701,10 @@
       "evidence": {
         "occurrences": [
           {
+            "bom-ref": "decl:tls-secrets-manager@smart.py#<module>:7d60f2016c46:1",
             "location": "smart.py",
-            "line": 106
+            "symbol": "<module>",
+            "additionalContext": "os.environ.setdefault()"
           }
         ]
       },
