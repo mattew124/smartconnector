@@ -2,7 +2,7 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:a8ff6602-799c-8130-84b6-b7f4d859ca30",
+  "serialNumber": "urn:uuid:496c2a2e-6904-81a3-b6de-348ebe65ed92",
   "version": 1,
   "metadata": {
     "component": {
@@ -50,7 +50,7 @@
         "occurrences": [
           {
             "location": "connector.py",
-            "line": 851
+            "line": 892
           }
         ]
       },
@@ -87,7 +87,7 @@
         "occurrences": [
           {
             "location": "connector.py",
-            "line": 1035
+            "line": 1077
           }
         ]
       },
@@ -135,7 +135,7 @@
         "occurrences": [
           {
             "location": "connector.py",
-            "line": 959
+            "line": 1000
           }
         ]
       },
@@ -173,7 +173,7 @@
         "occurrences": [
           {
             "location": "connector.py",
-            "line": 837
+            "line": 878
           }
         ]
       },
@@ -215,7 +215,7 @@
         "occurrences": [
           {
             "location": "connector.py",
-            "line": 838
+            "line": 879
           }
         ]
       },
@@ -306,7 +306,7 @@
         "occurrences": [
           {
             "location": "connector.py",
-            "line": 928
+            "line": 969
           }
         ]
       },
@@ -482,17 +482,17 @@
         "occurrences": [
           {
             "location": "connector.py",
-            "line": 432,
+            "line": 462,
             "additionalContext": "RFC 7638 JWK thumbprint of an Ed25519 key: the kid of caller tokens"
           },
           {
             "location": "connector.py",
-            "line": 440,
+            "line": 470,
             "additionalContext": "RFC 7638 JWK thumbprint of an Ed25519 key: the kid of caller tokens"
           },
           {
             "location": "connector.py",
-            "line": 831,
+            "line": 872,
             "additionalContext": "RFC 7638 JWK thumbprint of an Ed25519 key: the kid of caller tokens"
           },
           {
@@ -523,7 +523,7 @@
         "occurrences": [
           {
             "location": "connector.py",
-            "line": 828,
+            "line": 869,
             "additionalContext": "RFC 7638 JWK thumbprint of a P-384 key: the kid of caller tokens"
           }
         ]
