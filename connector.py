@@ -17,6 +17,7 @@
 #   POST /v1/transactions  {since?, to?, cars?}          -> {transactions: [...]}, read live, nothing saved
 #   POST /v1/deductions    {since?, to?, cars?}          -> {deductions: [...], daily: [...]}, the salary taken each pay, read live
 #   POST /v1/budgets       {cars}                      -> {budgets: [...]}, each car's yearly budget pools, read live
+#   GET  /v1/balance       {ok, provider, available_reimbursement, next_deduction_date}
 #   POST /v1/signin        {channel?: "sms"|"email"}    -> start signing in; where the provider sends the code
 #   POST /v1/signin/code   {code}                        -> the code the provider sent (SMS; the caller may read it from email)
 #
@@ -804,6 +805,15 @@ class SmartBackend:
             vehicles = api.get(f"/packages/{api.package}/vehicles", {})
         return {"ok": True, "provider": "Smartsalary", "budgets": budget_rows(vehicles or [], cars, cars_map)}
 
+    def balance(self, req):  # noqa: ARG002 - the router passes every job its body
+        """What Smart says can be reimbursed now, read live. Also the caller's way to find out whether the saved
+        session still works: a lapsed one answers `needs: signin`."""
+        with self.job, smart.api_session() as api:
+            dash = api.get(f"/packages/{api.package}/dashboard", {"page": 1, "start": 0, "limit": 25})
+        found = smart.dashboard_balances(dash)
+        return {"ok": True, "provider": "Smartsalary", "available_reimbursement": found["available_reimbursement"],
+                "next_deduction_date": found["next_deduction_date"]}
+
     def signin(self, req):
         channel = req.get("channel", "sms")
         if channel not in ("sms", "email"):
@@ -1022,6 +1032,7 @@ def make_server(address, token, backend, keys=None, reload_keys=None):
                       ("POST", "/v1/renewal/preview"): "renewal_preview",
                       ("POST", "/v1/renewal/submit"): "renewal_submit",
                       ("POST", "/v1/signin"): "signin", ("POST", "/v1/signin/code"): "signin_code",
+                      ("GET", "/v1/balance"): "balance",
                       ("GET", "/v1/session"): "session_export", ("PUT", "/v1/session"): "session_import"}
             name = routes.get((method, self.path.split("?")[0]))
             if not name:
