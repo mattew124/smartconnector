@@ -1,4 +1,4 @@
 # smartsalary — Python dependencies. Bumping playwright also bumps the container's Chromium
 # (the Dockerfile installs the Chromium this version wants).
 -r requirements-connector.txt
-playwright==1.65.2
+playwright==1.66.1

@@ -2,7 +2,7 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:5c590d8a-d09f-8f9e-ab43-9e944cac95ad",
+  "serialNumber": "urn:uuid:8361e5dc-a517-8704-b12a-2443d6981362",
   "version": 1,
   "metadata": {
     "component": {
@@ -720,10 +720,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:pypi/playwright@1.65.2",
+      "bom-ref": "pkg:pypi/playwright@1.66.1",
       "name": "playwright",
-      "version": "1.65.2",
-      "purl": "pkg:pypi/playwright@1.65.2",
+      "version": "1.66.1",
+      "purl": "pkg:pypi/playwright@1.66.1",
       "properties": [
         {
           "name": "cbom:crypto",
@@ -819,7 +819,7 @@
       ]
     },
     {
-      "ref": "pkg:pypi/playwright@1.65.2",
+      "ref": "pkg:pypi/playwright@1.66.1",
       "dependsOn": [
         "decl:tls-browser"
       ]
