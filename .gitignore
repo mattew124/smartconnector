@@ -5,11 +5,13 @@ __pycache__/
 *.json
 !.github/**/*.json
 !cbom/*.json
+!.claude/settings.json
 *.png
 *.env
 !config/*.env.example
 .dev/
-.claude/
+.claude/*
+!.claude/settings.json
 # this machine's deploy settings and notes
 deploy.env
 CLAUDE.local.md

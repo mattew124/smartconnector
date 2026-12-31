@@ -469,6 +469,22 @@ def test_connector_deductions(fake):
     assert answer["daily"] == [{"date": "2026-12-02", "pre_tax": 78.92, "post_tax": 170.68}]
 
 
+def test_connector_budgets_reads_the_vehicles(fake):
+    write_state(fake)
+    answer = connector.SmartBackend().budgets({"cars": CARS})
+    assert answer["ok"] and answer["provider"] == "Smartsalary"
+    assert answer["budgets"] == [{"car_id": 1001, "pool": "fuel_charging", "yearly_amount": 1000.0,
+                                  "fbt_year_start": answer["budgets"][0]["fbt_year_start"],
+                                  "fbt_year_end": answer["budgets"][0]["fbt_year_end"]}]
+
+
+@pytest.mark.parametrize("cars", [{"id": 1}, ["x"]], ids=["not a list", "not objects"])
+def test_connector_budgets_rejects_bad_cars(fake, cars):
+    write_state(fake)
+    with pytest.raises(connector.RequestError, match="cars must be a list"):
+        connector.SmartBackend().budgets({"cars": cars})
+
+
 def test_connector_deductions_rejects_a_backwards_span(fake):
     write_state(fake)
     with pytest.raises(connector.RequestError, match="since is after to"):

@@ -1,4 +1,4 @@
 # smartsalary: what the claims connector needs (the slim image installs only this).
 # PyJWT verifies the signed tokens callers send (ES384, or EdDSA for an older Ed25519 key); cryptography does the maths.
 PyJWT==2.15.1
-cryptography==50.0.2
+cryptography==51.0.1
