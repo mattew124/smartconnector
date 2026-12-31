@@ -2,7 +2,7 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:69b7bcc3-ef7d-8ec2-8142-d9a192736dd9",
+  "serialNumber": "urn:uuid:5c590d8a-d09f-8f9e-ab43-9e944cac95ad",
   "version": 1,
   "metadata": {
     "component": {
@@ -703,10 +703,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:pypi/cryptography@50.0.2",
+      "bom-ref": "pkg:pypi/cryptography@51.0.1",
       "name": "cryptography",
-      "version": "50.0.2",
-      "purl": "pkg:pypi/cryptography@50.0.2",
+      "version": "51.0.1",
+      "purl": "pkg:pypi/cryptography@51.0.1",
       "properties": [
         {
           "name": "cbom:crypto",
@@ -811,7 +811,7 @@
       ]
     },
     {
-      "ref": "pkg:pypi/cryptography@50.0.2",
+      "ref": "pkg:pypi/cryptography@51.0.1",
       "dependsOn": [
         "decl:connector-key-material",
         "decl:connector-token-eddsa",
