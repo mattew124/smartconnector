@@ -9,7 +9,9 @@ together" before changing anything that talks to Smart. A machine's own settings
 ## Merging
 
 `make ship PR=<number>`, from a clean checkout of the branch: the only way to merge. It merges when every
-check passed, and runs them here when GitHub didn't start them.
+check passed, and runs them here when GitHub didn't start them. `main` is protected (admins too): never push to
+it, and a branch must be up to date with it before it merges. `.claude/settings.json` denies `gh pr merge`,
+`git push --no-verify`, `git reset --hard`, `git clean` and dropping stashes.
 
 ## Rules
 
@@ -26,7 +28,7 @@ check passed, and runs them here when GitHub didn't start them.
   `scripts/codeql-local.sh`. When a change adds or alters cryptography, also `make cbom-check` (it needs a
   reviewed entry in `cbom/declared.json`).
 - Write the failing test first, then the code: `make test` (pytest and
-  `bats tests/deploy.bats`). Both run in CI. `make help` lists the targets: use them, not `deploy.sh`.
+  `bats tests/deploy.bats tests/ship.bats`). Both run in CI. `make help` lists the targets: use them, not `deploy.sh`.
 - A new setting gets an `ENV` default in the Dockerfile when the container needs it, a line in
   `config/smartsalary.env.example` for host use, and a row in README's Settings table.
 - Bumping `playwright` in requirements.txt changes the container's Chromium too: rebuild and
