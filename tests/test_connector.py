@@ -3,6 +3,7 @@ Stdlib only, no Smart account: the Smart side is a fake backend.
 python3 -m pytest tests/test_smartsalary_connector.py"""
 
 import base64
+import contextlib
 import json
 import sys
 import threading
@@ -132,6 +133,13 @@ class FakeBackend:
         if req.get("expired"):
             raise smart.SignInNeeded("Sign in again.")
         return {"ok": True, "budgets": [], "seen": req}
+
+    def balance(self, req):
+        if FakeBackend.expired:
+            raise smart.SignInNeeded("Sign in again.")
+        return {"ok": True, "available_reimbursement": 500.0}
+
+    expired = False
 
     def signin(self, req):
         return {"ok": True, "state": "code_needed"}
@@ -753,3 +761,29 @@ def test_the_connector_listens_on_this_machine_only_unless_told_otherwise(monkey
     assert connector.default_bind() == "127.0.0.1"
     monkeypatch.setenv("SMART_CONNECTOR_BIND", "0.0.0.0")
     assert connector.default_bind() == "0.0.0.0"
+
+
+
+@pytest.mark.parametrize("expired, status, key", [(False, 200, "available_reimbursement"), (True, 409, "needs")],
+                         ids=["signed in", "session gone"])
+def test_balance_route(server, monkeypatch, expired, status, key):
+    url, _ = server
+    monkeypatch.setattr(FakeBackend, "expired", expired)
+    code, answer = call(url, "/v1/balance")
+    assert code == status and key in answer
+    assert call(url, "/v1/balance", token="wrong")[0] == 401
+
+
+def test_balance_reads_what_smart_says_is_available(monkeypatch):
+    class Api:
+        package = "P1"
+
+        def get(self, path, query):
+            assert path == "/packages/P1/dashboard"
+            return {"Dashboard": {"WidgetDTOList": [{"Data": {
+                "AvailableReimbursementBalance": 500.0, "SpendableBalance": 400.0,
+                "NextPayCycleDeductionDate": "2026-11-26T00:00:00"}}]}}
+
+    monkeypatch.setattr(smart, "api_session", contextlib.contextmanager(lambda: (yield Api())))
+    assert connector.SmartBackend().balance({}) == {
+        "ok": True, "provider": "Smartsalary", "available_reimbursement": 500.0, "next_deduction_date": "2026-11-26"}
