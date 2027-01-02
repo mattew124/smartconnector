@@ -5,6 +5,11 @@
 set -euo pipefail
 pr=${1:-}
 [[ $pr =~ ^[0-9]+$ ]] || { echo "usage: make ship PR=<number>" >&2; exit 2; }
+# It also merges a main that has moved on into the branch and waits for the new checks.
+# One merge at a time across checkouts, where the machine has a queue for it.
+if [ -z "${SHIP_QUEUED:-}" ] && command -v ship-queue >/dev/null 2>&1; then
+    exec ship-queue --dir "$(dirname "$0")" --pr "$pr" --update -- "$0" "$@"
+fi
 cd "$(dirname "$0")/.."
 refuse() { echo "ship: $*: not merged" >&2; exit 1; }
 
