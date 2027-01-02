@@ -9,7 +9,8 @@ together" before changing anything that talks to Smart. A machine's own settings
 ## Merging
 
 `make ship PR=<number>`, from a clean checkout of the branch: the only way to merge. It merges when every
-check passed, and runs them here when GitHub didn't start them. `main` is protected (admins too): never push to
+check passed, and runs them here when GitHub didn't start them. Where `ship-queue` is installed it queues behind other merges and brings a
+branch that is behind `main` up to date first, so just run it and let it wait. `main` is protected (admins too): never push to
 it, and a branch must be up to date with it before it merges. `.claude/settings.json` denies `gh pr merge`,
 `git push --no-verify`, `git reset --hard`, `git clean` and dropping stashes.
 

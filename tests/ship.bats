@@ -3,6 +3,7 @@
 # checks pass here. gh, make, docker and git are stand-ins.
 
 setup() {
+    export SHIP_QUEUED=1   # a ship-queue installed on this machine stays out of the other tests
     ROOT="$BATS_TEST_DIRNAME/.."
     BIN="$BATS_TEST_TMPDIR/bin"; mkdir -p "$BIN"
     export LOG="$BATS_TEST_TMPDIR/log"; : > "$LOG"
@@ -73,4 +74,13 @@ merged() { grep -q "gh pr merge 7 --squash --match-head-commit abc" "$LOG"; }
 @test "needs a pull request number" {
     run "$ROOT/scripts/ship.sh"
     [ "$status" -ne 0 ]; [[ "$output" == *"PR="* ]]
+}
+
+@test "takes its turn in the machine's ship queue when there is one, bringing the branch up to date" {
+    printf '#!/bin/bash\necho "ship-queue $*"\n' > "$BIN/ship-queue"; chmod +x "$BIN/ship-queue"
+    unset SHIP_QUEUED
+    run "$ROOT/scripts/ship.sh" 7
+    [ "$status" -eq 0 ]
+    [[ "$output" == "ship-queue --dir $ROOT/scripts --pr 7 --update -- $ROOT/scripts/ship.sh 7" ]]
+    ! merged
 }
